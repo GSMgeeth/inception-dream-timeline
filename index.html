@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception, level by level</title>
+<meta name="description" content="An interactive branching timeline of the dream levels in Inception: reality on top, every dream branching below it, and dreams within dreams branching again.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inception, level by level">
+<meta property="og:description" content="Reality on top, every dream branching below it. Play the story, follow the kicks and watch time stretch on each level.">
+<meta property="og:url" content="https://gsmgeeth.github.io/inception-dream-timeline/">
+<meta property="og:image" content="https://gsmgeeth.github.io/inception-dream-timeline/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+<style>
+:root{
+  --fog:#DCE3E9;
+  --ink:#18222C;
+  --ink-soft:#46535F;
+  --rain:#8FB8E8;
+  --rain-deep:#3F6FA8;
+  --brass:#E7B465;
+  --snow:#EEF6F8;
+  --limbo:#B79CFF;
+  --abyss:#0E0B16;
+  --on-dark:#E4EAF0;
+  --on-dark-soft:#A3ADB8;
+  --font:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --lw:178px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--abyss);color:var(--on-dark);font-family:var(--font);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+/* ---------- the waking world (header) ---------- */
+.top{background:var(--fog);color:var(--ink);padding:46px clamp(20px,4vw,56px) 26px}
+.top-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 56px;align-items:end}
+h1{margin:0;font-size:clamp(42px,6.4vw,92px);line-height:.92;font-weight:800;font-variation-settings:"wdth" 125;font-stretch:125%;letter-spacing:-.025em}
+h1 span{display:block}
+h1 .deeper{position:relative;margin:.16em 0 0 1.2em;font-weight:400;color:#2C4A69}
+h1 .deeper::before{content:"";position:absolute;left:-.86em;top:-.16em;width:.64em;height:.66em;border-left:.055em solid var(--rain-deep);border-bottom:.055em solid var(--rain-deep);border-bottom-left-radius:.55em}
+.lede{max-width:58ch;margin:24px 0 0;font-size:18px;line-height:1.55;color:var(--ink-soft)}
+.controls{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:transparent;padding:10px 18px;border-radius:6px;font-weight:600;cursor:pointer;font-size:16px}
+.btn:hover{background:rgba(24,34,44,.08)}
+.btn.primary{background:var(--ink);color:var(--fog);min-width:11em}
+.btn.primary:hover{background:#2A3947}
+.speed-wrap{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink-soft)}
+.speed{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.speed button{border:0;background:transparent;padding:5px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.speed button[aria-pressed="true"]{background:var(--ink);color:var(--fog)}
+.chapters{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:30px;font-size:15px;align-items:baseline}
+.chapters .jump{color:var(--ink-soft)}
+.chapters button{border:0;background:none;padding:2px 0;cursor:pointer;font-weight:600;color:var(--ink);border-bottom:1.5px solid transparent}
+.chapters button:hover{border-bottom-color:var(--ink)}
+.chapters button b{font-weight:400;color:var(--rain-deep);margin-right:6px}
+
+/* ---------- the diagram ---------- */
+.stage{position:relative;height:clamp(540px,76vh,800px);background:var(--abyss);user-select:none;-webkit-user-select:none}
+.scroller{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
+.scroller::-webkit-scrollbar{display:none}
+.scroller.dragging{cursor:grabbing}
+.scroller:focus-visible{outline-offset:-4px}
+#diagram{display:block}
+canvas.fx{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.lanes{position:absolute;left:0;top:0;width:var(--lw);height:100%;z-index:3;pointer-events:none;
+  background:linear-gradient(to bottom,#DCE3E9 0%,#DCE3E9 21.25%,#2C3D4E 26.9%,#2C3D4E 43.1%,#2B2722 45.6%,#2B2722 60.6%,#172631 63.1%,#172631 78.1%,#120E1C 81.25%,#0E0B16 100%);
+  -webkit-mask-image:linear-gradient(to right,#000 68%,transparent);mask-image:linear-gradient(to right,#000 68%,transparent)}
+.lane-lbl{position:absolute;left:clamp(14px,2.4vw,36px);transform:translateY(-50%);display:flex;flex-direction:column;line-height:1.15}
+.lane-lbl .ln{font-weight:700;font-size:17px;font-variation-settings:"wdth" 112}
+.lane-lbl .lnote{font-size:12.5px;margin-top:3px;color:var(--on-dark-soft);font-variation-settings:"wdth" 85}
+.lane-R .ln{color:var(--ink)} .lane-R .lnote{color:var(--ink-soft)}
+.lane-L1 .ln{color:var(--rain)} .lane-L2 .ln{color:var(--brass)} .lane-L3 .ln{color:var(--snow)} .lane-LB .ln{color:var(--limbo)}
+
+#diagram text{font-family:var(--font)}
+.chap{font-size:15px;font-weight:600;fill:var(--ink);font-variation-settings:"wdth" 100}
+.chap .chn{fill:var(--rain-deep);font-weight:400}
+.rule-top{stroke:rgba(24,34,44,.2);stroke-width:1}
+.rule-bot{stroke:rgba(228,234,240,.1);stroke-width:1}
+.reality{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round}
+.reality-tail{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:0 11;opacity:.55}
+.pglow{fill:none;stroke-width:11;opacity:.12;stroke-linecap:round}
+.pglow.dot{stroke-width:6}
+.pm{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.pm.dash{stroke-dasharray:10 8}
+.pm.dot{stroke-width:2.8;stroke-dasharray:0 8}
+.sync{fill:none;stroke:rgba(228,234,240,.5);stroke-width:1.6;stroke-dasharray:0 6;stroke-linecap:round}
+.lbl{font-size:14.5px;font-weight:500;fill:var(--on-dark);font-variation-settings:"wdth" 78;font-stretch:78%}
+.on-fog .lbl{fill:var(--ink)}
+.blbl{font-size:13px;font-style:italic;font-variation-settings:"wdth" 90;font-stretch:90%}
+.note{font-size:13px;font-style:italic;font-variation-settings:"wdth" 90;font-stretch:90%}
+.note.ink{fill:var(--ink-soft)}
+.note.violet{fill:var(--limbo)}
+.bracket{fill:none;stroke:rgba(24,34,44,.38);stroke-width:1.2}
+.node{cursor:pointer;outline:none}
+.node .hit{fill:transparent}
+.mark{transition:transform .18s ease;transform-box:fill-box;transform-origin:center}
+.node:hover .mark,.node:focus-visible .mark,.node.sel .mark,.node.current .mark{transform:scale(1.4)}
+.node:hover .lbl,.node:focus-visible .lbl,.node.sel .lbl,.node.current .lbl{font-weight:700}
+.node:focus-visible .hit{stroke:var(--brass);stroke-width:2;stroke-dasharray:3 3}
+.fam{transition:opacity .25s}
+svg.fam-focus .fam:not(.hot):not([data-fam="real"]){opacity:.15}
+svg.story .node:not(.reached){opacity:.3}
+.ring{fill:none;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 1.3s ease-out forwards}
+@keyframes ring{from{transform:scale(.8);opacity:.95}to{transform:scale(4.2);opacity:0}}
+.pill rect{fill:rgba(183,156,255,.14);stroke:var(--limbo);stroke-width:1}
+.pill text{font-size:12.5px;fill:var(--limbo);font-weight:600;font-variation-settings:"wdth" 90}
+.top-spin{transform-box:fill-box;transform-origin:50% 100%;animation:wobble 2.6s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.top-glint{animation:glint .42s linear infinite}
+@keyframes glint{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+#sweep{stroke:url(#sweepGrad);stroke-width:1.6;pointer-events:none}
+#sweep.cursor{opacity:.6}
+#orbs{pointer-events:none}
+
+/* ---------- below the surface ---------- */
+.below{padding:18px clamp(20px,4vw,56px) 64px}
+.mini{position:relative;height:58px;cursor:pointer;border-radius:4px;overflow:hidden;touch-action:none}
+.mini svg{display:block;width:100%;height:100%}
+.mini .win{position:absolute;top:0;bottom:0;border:1.5px solid var(--on-dark);border-radius:4px;box-shadow:0 0 0 9999px rgba(14,11,22,.45);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:16px;font-size:14px;color:var(--on-dark-soft)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.info{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:40px 64px;margin-top:40px;padding-top:34px;border-top:1px solid rgba(228,234,240,.12)}
+.where{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--on-dark-soft);margin:0}
+.where .sw{width:12px;height:12px;border-radius:50%;background:var(--on-dark-soft);flex:none}
+#dTitle{font-size:clamp(28px,3vw,40px);line-height:1.1;margin:10px 0 14px;font-weight:700;font-variation-settings:"wdth" 118;font-stretch:118%;letter-spacing:-.01em}
+#dBody{font-size:19px;line-height:1.6;max-width:60ch;margin:0}
+.meta{margin:18px 0 0;font-size:14px;color:var(--on-dark-soft);display:flex;gap:18px;flex-wrap:wrap}
+.meta .kind{color:var(--brass)}
+.clocks h3{margin:0;font-size:20px;font-weight:700;font-variation-settings:"wdth" 110}
+.clk-sub{margin:4px 0 14px;font-size:14px;color:var(--on-dark-soft)}
+.clocks dl{margin:0;display:grid;grid-template-columns:auto 1fr}
+.clocks dt,.clocks dd{padding:9px 0;border-top:1px solid rgba(228,234,240,.1);margin:0}
+.clocks dt{padding-left:12px;border-left:3px solid var(--c);color:var(--on-dark-soft);font-size:15px;display:flex;align-items:center}
+.clocks dd{text-align:right;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 108}
+.clk-note{font-size:13.5px;color:var(--on-dark-soft);max-width:48ch;margin:14px 0 0}
+.rules h2{margin:80px 0 26px;font-size:clamp(30px,3.4vw,46px);line-height:1;font-weight:800;font-variation-settings:"wdth" 125;font-stretch:125%;letter-spacing:-.015em}
+.rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 34px}
+.rule-grid div{border-top:1.5px solid rgba(228,234,240,.2);padding-top:14px}
+.rule-grid h3{margin:0 0 6px;font-size:17px;font-weight:700;font-variation-settings:"wdth" 105}
+.rule-grid p{margin:0;font-size:15.5px;line-height:1.55;color:var(--on-dark-soft)}
+footer{margin-top:70px;font-size:14px;color:var(--on-dark-soft);max-width:72ch}
+
+@media (max-width:1100px){.rule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .top-grid,.info{grid-template-columns:1fr}
+  :root{--lw:122px}
+  .lane-lbl .ln{font-size:14px}
+  .lane-lbl .lnote{font-size:11px}
+}
+@media (max-width:560px){.rule-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  .top-spin,.top-glint,.ring{animation:none}
+  .mark,.fam{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-grid">
+    <div>
+      <h1><span>Inception,</span><span class="deeper">level by level</span></h1>
+      <p class="lede">Reality runs along the top. Every dip below it is someone falling asleep into a dream, and every climb back up is a kick that wakes them. Drag or scroll sideways through the story, hover over any point to read it, or play it from the start.</p>
+    </div>
+    <div class="controls">
+      <div class="btn-row">
+        <button class="btn primary" id="playBtn" type="button">Play the story</button>
+        <button class="btn" id="restartBtn" type="button">Start over</button>
+      </div>
+      <div class="speed-wrap">Speed
+        <div class="speed" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="130" aria-pressed="false">Slow</button>
+          <button type="button" data-speed="250" aria-pressed="true">Normal</button>
+          <button type="button" data-speed="520" aria-pressed="false">Fast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="chapters" id="chapters" aria-label="Jump to a chapter"><span class="jump">Jump to</span></nav>
+</header>
+
+<div class="stage" id="stage">
+  <div class="scroller" id="scroller" tabindex="0" aria-label="Timeline. Use the arrow keys to scroll.">
+    <svg id="diagram" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Branching timeline of reality and the dream levels in Inception"></svg>
+  </div>
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  <div class="lanes" id="lanes" aria-hidden="true"></div>
+</div>
+
+<section class="below">
+  <div class="mini" id="mini" aria-label="Overview of the whole timeline. Click to jump." role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="win" id="win"></div></div>
+
+  <div class="legend" aria-label="Legend">
+    <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="5.5" fill="#0F0C17" stroke="#8FB8E8" stroke-width="2.4"/></svg>A moment</span>
+    <span><svg width="26" height="26" viewBox="-13 -13 26 26"><circle r="11" fill="none" stroke="#E7B465" stroke-opacity=".5" stroke-width="1.5"/><circle r="5.5" fill="#E7B465"/></svg>A kick</span>
+    <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="7" fill="#0F0C17" stroke="#EEF6F8" stroke-width="2"/><path d="M-3 -3L3 3M3 -3L-3 3" stroke="#EEF6F8" stroke-width="2" stroke-linecap="round"/></svg>A death</span>
+    <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="7" fill="#0F0C17" stroke="#B79CFF" stroke-width="2"/><path d="M-3.2 1.6L0 -2L3.2 1.6" fill="none" stroke="#B79CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>A way out</span>
+    <span><svg width="30" height="30" viewBox="-15 -15 30 30"><circle r="15" fill="url(#lgHalo)"/><defs><radialGradient id="lgHalo"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient></defs><circle r="7.5" fill="#FFF4DE" stroke="#E7B465" stroke-width="2"/></svg>An idea is planted</span>
+    <span><svg width="44" height="10" viewBox="0 0 44 10"><path d="M2 5H42" stroke="#B79CFF" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/></svg>Flashback, or a path the film doesn’t show</span>
+    <span><svg width="44" height="10" viewBox="0 0 44 10"><path d="M2 5H42" stroke="#B79CFF" stroke-width="2.6" stroke-dasharray="0 7" stroke-linecap="round"/></svg>Saito, adrift in Limbo</span>
+  </div>
+
+  <div class="info">
+    <article class="detail" id="detail" aria-live="polite">
+      <p class="where"><span class="sw" id="dSw"></span><span id="dWhere">Anywhere on the timeline</span></p>
+      <h2 id="dTitle">Pick a moment</h2>
+      <p id="dBody">Hover over or tap any point on the timeline to read what happens there, or press Play the story to watch it unfold one level at a time.</p>
+      <p class="meta" id="dMeta"></p>
+    </article>
+    <aside class="clocks" aria-live="off">
+      <h3>Time on each level</h3>
+      <p class="clk-sub" id="clkSub">For the whole ten-hour flight</p>
+      <dl>
+        <dt style="--c:#DCE3E9">On the plane</dt><dd id="ck0">10 h 00 min</dd>
+        <dt style="--c:#8FB8E8">Level 1</dt><dd id="ck1"></dd>
+        <dt style="--c:#E7B465">Level 2</dt><dd id="ck2"></dd>
+        <dt style="--c:#EEF6F8">Level 3</dt><dd id="ck3"></dd>
+        <dt style="--c:#B79CFF">Limbo</dt><dd id="ck4">no limit</dd>
+      </dl>
+      <p class="clk-note">This uses the film’s rule for Yusuf’s sedative: each level runs about 20 times faster than the one above it. Hover over the flight in the timeline, or play the story, to run the clocks.</p>
+    </aside>
+  </div>
+
+  <section class="rules" aria-labelledby="rulesTitle">
+    <h2 id="rulesTitle">How the dreams work</h2>
+    <div class="rule-grid">
+      <div><h3>Going under</h3><p>A shared dream has one dreamer, who builds the world and holds it together, and guests who move through it. Put the guests to sleep inside that dream and you get a dream within a dream.</p></div>
+      <div><h3>The kick</h3><p>A sudden feeling of falling wakes a sleeper up one level. The team warns each other a kick is coming by playing an Édith Piaf record into the sleepers’ ears.</p></div>
+      <div><h3>Time stretches</h3><p>The mind runs faster in a dream. Under Yusuf’s sedative, ten hours on the plane becomes about a week on level 1, about six months on level 2 and about ten years on level 3.</p></div>
+      <div><h3>Dying</h3><p>Usually, dying in a dream just wakes you up. Under Yusuf’s heavy sedation it doesn’t. Your mind drops into Limbo instead.</p></div>
+      <div><h3>Limbo</h3><p>Raw dream space at the bottom of everything, holding whatever earlier visitors built there. Stay long enough and you forget you’re dreaming at all.</p></div>
+      <div><h3>Projections</h3><p>The people who fill a dream come from the dreamer’s subconscious. Change the dream too much and they turn on you. Fischer’s have been trained to fight back.</p></div>
+      <div><h3>Totems</h3><p>A small object whose exact weight and feel only its owner knows, used to check whether you’re dreaming. Cobb’s top used to be Mal’s. In a dream it never falls.</p></div>
+      <div><h3>Inception</h3><p>Stealing an idea is easy compared with planting one. It only sticks if the subject believes he thought of it himself, so the team builds it from an emotional truth about Fischer and his father.</p></div>
+    </div>
+  </section>
+
+  <footer>An unofficial fan diagram of the film’s dream structure. It follows story order rather than the order scenes appear on screen: the film itself opens near the end of this timeline, on a beach in Limbo.</footer>
+</section>
+
+<script>
+(function(){
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const H = 800, OX = 240, END = 7640, W = OX + END + 220;
+const Y = {R:120, L1:280, L2:420, L3:560, LB:700, ST:752};
+const COL = {R:"#18222C", L1:"#8FB8E8", L2:"#E7B465", L3:"#EEF6F8", LB:"#B79CFF", ST:"#B79CFF"};
+const SWATCH = {R:"#DCE3E9", L1:"#8FB8E8", L2:"#E7B465", L3:"#EEF6F8", LB:"#B79CFF", ST:"#B79CFF"};
+const LANE_NAME = {R:"Reality", L1:"Level 1", L2:"Level 2", L3:"Level 3", LB:"Limbo", ST:"Limbo"};
+const BAND_STOPS = [[0,"#DCE3E9"],[.2125,"#DCE3E9"],[.269,"#2C3D4E"],[.431,"#2C3D4E"],[.456,"#2B2722"],[.606,"#2B2722"],[.631,"#172631"],[.781,"#172631"],[.8125,"#120E1C"],[1,"#0E0B16"]];
+const FLIGHT = {x0:4080, x1:6980, hours:10};
+const CHAPTERS = [
+  {x:0,    n:1, name:"Years earlier",                        short:"Years earlier"},
+  {x:1120, n:2, name:"The audition",                         short:"The audition"},
+  {x:2220, n:3, name:"Building the team",                    short:"Building the team"},
+  {x:3980, n:4, name:"The inception, Sydney to Los Angeles", short:"The inception"},
+  {x:7190, n:5, name:"Home",                                 short:"Home"}
+];
+const LANES = [
+  {k:"R",  name:"Reality", note:"the waking world"},
+  {k:"L1", name:"Level 1", note:"one deep, time ×20"},
+  {k:"L2", name:"Level 2", note:"two deep, ×400"},
+  {k:"L3", name:"Level 3", note:"three deep, ×8,000"},
+  {k:"LB", name:"Limbo",   note:"no dreamer, no floor"}
+];
+
+/* ---- branches: each path is one continuous line; c = curve between lanes, h = along a lane ---- */
+const PATHS = [
+  {id:"past",  fam:"past", from:"R",  to:"LB", style:"dash", segs:[["c","R",90,"LB",230],["h","LB",230,670],["c","LB",670,"R",800]]},
+  {id:"aud1",  fam:"aud",  from:"R",  to:"L1", segs:[["c","R",1220,"L1",1300],["h","L1",1300,1940],["c","L1",1940,"R",2020]]},
+  {id:"aud2",  fam:"aud",  from:"L1", to:"L2", segs:[["c","L1",1360,"L2",1440],["h","L2",1440,1720],["c","L2",1720,"L1",1790]]},
+  {id:"tr1",   fam:"tr1",  from:"R",  to:"L1", segs:[["c","R",2330,"L1",2400],["h","L1",2400,2470],["c","L1",2470,"R",2540]]},
+  {id:"tr2",   fam:"tr2",  from:"R",  to:"L1", segs:[["c","R",2590,"L1",2660],["h","L1",2660,2830],["c","L1",2830,"R",2900]]},
+  {id:"yus",   fam:"yus",  from:"R",  to:"L1", segs:[["c","R",3090,"L1",3160],["h","L1",3160,3220],["c","L1",3220,"R",3290]]},
+  {id:"mem",   fam:"mem",  from:"R",  to:"L1", segs:[["c","R",3470,"L1",3540],["h","L1",3540,3710],["c","L1",3710,"R",3780]]},
+  {id:"inc1",  fam:"inc",  from:"R",  to:"L1", segs:[["c","R",4080,"L1",4160],["h","L1",4160,6900],["c","L1",6900,"R",6980]]},
+  {id:"inc2",  fam:"inc",  from:"L1", to:"L2", segs:[["c","L1",4620,"L2",4700],["h","L2",4700,6800],["c","L2",6800,"L1",6870]]},
+  {id:"inc3",  fam:"inc",  from:"L2", to:"L3", segs:[["c","L2",4990,"L3",5070],["h","L3",5070,6700],["c","L3",6700,"L2",6770]]},
+  {id:"inc4",  fam:"inc",  from:"L3", to:"LB", segs:[["c","L3",5360,"LB",5440],["h","LB",5440,6330],["c","LB",6330,"L3",6410]]},
+  {id:"cobb",  fam:"inc",  from:"LB", to:"LB", segs:[["h","LB",6330,6950]]},
+  {id:"cobbup",fam:"inc",  from:"LB", to:"R",  style:"dash", segs:[["c","LB",6950,"R",7140]]},
+  {id:"saito", fam:"inc",  from:"L3", to:"ST", style:"dot",  segs:[["c","L3",5820,"ST",5910],["h","ST",5910,6640],["c","ST",6640,"LB",6700]]}
+];
+
+const BRANCH_LABELS = [
+  {fam:"past", lane:"LB", x:240,  text:"Flashback: Cobb and Mal sink all the way down to Limbo"},
+  {fam:"aud",  lane:"L1", x:1305, text:"The audition, level 1"},
+  {fam:"aud",  lane:"L2", x:1445, text:"Level 2"},
+  {fam:"tr1",  lane:"L1", x:2400, text:"First lesson"},
+  {fam:"tr2",  lane:"L1", x:2665, text:"Second lesson"},
+  {fam:"yus",  lane:"L1", x:3160, text:"Sedative test"},
+  {fam:"mem",  lane:"L1", x:3540, text:"Cobb’s private dream"},
+  {fam:"inc",  lane:"L1", x:4165, text:"Yusuf’s dream: a rain-soaked city"},
+  {fam:"inc",  lane:"L2", x:4705, text:"Arthur’s dream: a hotel"},
+  {fam:"inc",  lane:"L3", x:5075, text:"Eames’s dream: a snow fortress"},
+  {fam:"inc",  lane:"LB", x:5445, text:"Limbo: nobody is dreaming it"},
+  {fam:"inc",  lane:"ST", x:5935, dy:26, text:"Saito, alone in Limbo for decades"}
+];
+
+/* ---- moments ---- */
+const NODES = [
+  // Reality
+  {id:"r1", lane:"R", x:40,   t:"Cobb and Mal", title:"Cobb and Mal, dream explorers", body:"Years before the story, Cobb and his wife Mal experiment with dreams inside dreams, going deeper than anyone has gone before."},
+  {id:"r2", lane:"R", x:840,  t:"The idea\nkeeps growing", title:"The idea keeps growing", body:"Back in the real world, the idea Cobb planted won’t switch off. Mal becomes convinced she’s still dreaming, and that dying will wake her up again."},
+  {id:"r3", lane:"R", x:950,  kind:"death", t:"Anniversary\nnight", title:"Anniversary night", body:"Mal jumps from a hotel window ledge. She has arranged things so that Cobb will be blamed, hoping it will push him to follow her."},
+  {id:"r4", lane:"R", x:1060, t:"Exile", title:"Cobb in exile", body:"Wanted over her death, Cobb flees the US and leaves his two children behind. He gets by as an extractor, stealing secrets from people’s dreams."},
+  {id:"r5", lane:"R", x:1180, t:"A train in\nJapan", title:"A bullet train in Japan", body:"Cobb’s team sedates the businessman Saito on a train and takes him two dream levels down to steal what he’s hiding."},
+  {id:"r6", lane:"R", x:2040, t:"Waking on\nthe train", title:"Waking on the train", body:"The team wakes up on the train. The job has failed."},
+  {id:"r7", lane:"R", x:2160, t:"Saito’s\noffer", title:"Saito’s offer", body:"Saito reveals the whole job was an audition. He doesn’t want an idea stolen. He wants one planted in Robert Fischer, heir to a rival energy empire. In return, Saito will make Cobb’s criminal charges disappear so he can go home to his kids."},
+  {id:"r8", lane:"R", x:2280, t:"Paris", title:"Paris: a new architect", body:"Cobb asks his father-in-law Miles, a professor of architecture, for a gifted student to design the dream worlds. Miles introduces him to Ariadne."},
+  {id:"r9", lane:"R", x:2930, t:"Totems", title:"Totems", body:"Arthur explains totems: small objects whose exact weight and feel only their owner knows, used to tell a dream from reality. Ariadne makes a chess bishop. Cobb carries Mal’s old spinning top."},
+  {id:"r10",lane:"R", x:3040, t:"Mombasa", title:"Mombasa: the forger and the chemist", body:"Cobb recruits Eames, a forger who can take on other people’s appearance inside dreams, and Yusuf, a chemist whose sedative is strong enough to hold three levels together."},
+  {id:"r11",lane:"R", x:3320, t:"Checking\nthe top", title:"Checking the top", body:"Cobb wakes with a start and tries to spin his top. He needs to know which world he’s in, and his hands aren’t steady."},
+  {id:"r12",lane:"R", x:3430, t:"Alone at\nnight", title:"Alone at night", body:"Back at the Paris workshop, Cobb keeps going under by himself after everyone else has gone home."},
+  {id:"r13",lane:"R", x:3810, t:"Sydney", title:"Sydney", body:"Robert Fischer’s father, Maurice, dies in Sydney. Robert will fly with the body to Los Angeles."},
+  {id:"r14",lane:"R", x:3920, t:"Saito buys\nthe airline", title:"Saito buys the airline", body:"To keep the first-class cabin to themselves for the whole flight, Saito simply buys the airline."},
+  {id:"r15",lane:"R", x:4030, t:"Wheels up", title:"Wheels up", body:"Sydney to Los Angeles takes about ten hours. Fischer is drugged and the team goes under. With Yusuf’s sedative, each level down runs about twenty times faster than the one above it."},
+  {id:"r16",lane:"R", x:5400, t:"Meanwhile,\non the plane", title:"Meanwhile, on the plane", body:"Up here only a few hours pass, while the dreamers below live through weeks, months and years."},
+  {id:"r17",lane:"R", x:7000, t:"The team\nwakes", title:"The team wakes", body:"The chain of kicks carries the team up through every level, and they wake on the plane as it nears Los Angeles."},
+  {id:"r18",lane:"R", x:7130, t:"Cobb and\nSaito wake", title:"Cobb and Saito wake", body:"Cobb and Saito open their eyes in their seats too. Saito picks up the phone and makes a call."},
+  {id:"r19",lane:"R", x:7250, t:"Los Angeles", title:"Los Angeles", body:"Cobb walks through immigration without trouble. The charges are gone, and Miles is there to meet him."},
+  {id:"r20",lane:"R", x:7370, t:"Home", title:"Home", body:"At the house, Cobb spins the top on the table, then goes out to his children without waiting to see it fall."},
+  {id:"r21",lane:"R", x:7500, kind:"ending", pos:"below", t:"Still\nspinning", title:"Still spinning", body:"The top keeps spinning and gives the faintest wobble before the screen cuts to black. Is this reality? The film never says."},
+
+  // Flashback: Cobb and Mal in Limbo
+  {id:"p1", fam:"past", lane:"LB", x:270, pos:"above", t:"A world of\ntheir own", title:"A world of their own", body:"They reach Limbo, raw dream space with no dreamer, and build a city together. By their own reckoning they live there for about fifty years and grow old."},
+  {id:"p2", fam:"past", lane:"LB", x:390, pos:"below", t:"Mal forgets", title:"Mal forgets", body:"Mal locks her totem away in a safe deep in her mind, choosing to forget that their world isn’t real."},
+  {id:"p3", fam:"past", lane:"LB", x:510, pos:"above", kind:"climax", t:"The first\ninception", title:"The first inception", body:"Cobb finds her hiding place and spins the top inside, planting a single idea: this world isn’t real. It works, and it keeps working after they wake up."},
+  {id:"p4", fam:"past", lane:"LB", x:630, pos:"below", kind:"exit", t:"The train", title:"Lying on the tracks", body:"In Limbo, death is the way out. Cobb and Mal lie down on the rails together, let a train hit them, and wake up."},
+
+  // The audition
+  {id:"s1", fam:"aud", lane:"L1", x:1330, pos:"above", t:"Rundown\napartment", title:"A rundown apartment", body:"Level 1: a shabby apartment, with riots raging in the streets outside. From here the team goes one level deeper."},
+  {id:"s2", fam:"aud", lane:"L2", x:1480, pos:"above", t:"Saito’s\ncastle", title:"Saito’s castle", body:"Level 2: a grand Japanese castle. Cobb poses as a security expert while really going after the secrets in Saito’s safe."},
+  {id:"s3", fam:"aud", lane:"L2", x:1600, pos:"below", t:"Mal turns up", title:"Mal turns up", body:"Mal appears as a projection of Cobb’s guilt and sabotages the job. She follows him into every dream."},
+  {id:"s4", fam:"aud", lane:"L2", x:1700, pos:"below", t:"The castle\nfloods", title:"The castle floods", body:"Water bursts into the castle. It’s the effect of something happening to Cobb’s body one level up."},
+  {id:"s5", fam:"aud", lane:"L1", x:1800, pos:"above", kind:"kick", t:"Bathtub\nkick", title:"The bathtub kick", body:"In the apartment, Cobb’s sleeping body is tipped into a full bathtub. The fall and the water wake him from level 2, which is why the castle floods."},
+  {id:"s6", fam:"aud", lane:"L1", x:1900, pos:"below", t:"The wrong\ncarpet", title:"The wrong carpet", body:"Saito notices that the carpet is made of the wrong material, a slip by the dream’s architect, and realizes he’s still dreaming."},
+
+  // Building the team
+  {id:"t1", fam:"tr1", lane:"L1", x:2430, pos:"above", t:"The café", title:"First lesson: the café", body:"Ariadne’s first shared dream, at a café in Paris. Once she realizes she’s dreaming, the street around them blows apart and she wakes up."},
+  {id:"t2", fam:"tr2", lane:"L1", x:2690, pos:"above", t:"Paris folds", title:"Second lesson: Paris folds", body:"This time Ariadne shapes the dream herself. She folds the city over on top of itself and builds a bridge out of mirrors."},
+  {id:"t3", fam:"tr2", lane:"L1", x:2790, pos:"below", kind:"death", t:"Mal’s knife", title:"Mal’s knife", body:"The more she changes the dream, the more hostile the projections get. Mal steps out of the crowd and stabs her, and Ariadne wakes up."},
+  {id:"y1", fam:"yus", lane:"L1", x:3190, pos:"above", t:"Testing the\nsedative", title:"Testing the sedative", body:"In a room below Yusuf’s shop, regulars come every day to sleep and share a dream. Cobb goes under with them to test the compound."},
+  {id:"m1", fam:"mem", lane:"L1", x:3570, pos:"above", t:"A lift of\nmemories", title:"A lift through memories", body:"Ariadne follows Cobb into his dream and finds his memories stacked like floors of a building, reached by a lift. They’re moments he keeps reliving."},
+  {id:"m2", fam:"mem", lane:"L1", x:3680, pos:"below", t:"Mal, kept\nalive", title:"Mal, kept alive", body:"Mal is waiting in those memories. Ariadne realizes that Cobb’s guilt could put the whole team in danger."},
+
+  // The inception: level 1, Yusuf
+  {id:"i1", fam:"inc", lane:"L1", x:4200, pos:"above", t:"Rain city", title:"A rain-soaked city", body:"Level 1, Yusuf’s dream. It’s pouring because Yusuf drank too much champagne before the flight."},
+  {id:"i2", fam:"inc", lane:"L1", x:4300, pos:"below", t:"The kidnap", title:"Grabbing Fischer", body:"The team snatches Fischer in a taxi. But his mind has been trained to defend itself, and armed projections ambush them."},
+  {id:"i3", fam:"inc", lane:"L1", x:4400, pos:"above", t:"Saito\nis shot", title:"Saito is shot", body:"Saito is badly wounded. Under this much sedation, dying won’t wake you up. It drops you into Limbo, so his wound becomes a countdown."},
+  {id:"i4", fam:"inc", lane:"L1", x:4500, pos:"below", t:"Eames as\nBrowning", title:"Eames as Browning", body:"Disguised as Peter Browning, Fischer’s godfather, Eames stirs up doubts about a secret alternate will."},
+  {id:"i5", fam:"inc", lane:"L1", x:4590, pos:"above", t:"Yusuf\nstays behind", title:"Yusuf stays behind", body:"The others go under in the back of a van. Yusuf, the dreamer, stays awake to drive and to deliver the first kick."},
+  {id:"i6", fam:"inc", lane:"L1", x:5250, pos:"below", t:"The chase", title:"The chase", body:"Yusuf drives a van full of sleeping people through a running gun battle."},
+  {id:"i7", fam:"inc", lane:"L1", x:5420, pos:"above", kind:"kick", t:"Off the\nbridge", title:"Off the bridge", body:"Under fire, Yusuf sends the van off a bridge earlier than planned. The long, slow fall takes gravity away from the level below."},
+  {id:"i8", fam:"inc", lane:"L1", x:6880, pos:"above", anchor:"end", kind:"kick", t:"Into the\nriver", title:"Into the river", body:"The van finally hits the water. That impact is the kick that wakes the sleepers on level 2."},
+
+  // level 2, Arthur
+  {id:"j1", fam:"inc", lane:"L2", x:4740, pos:"above", t:"The hotel", title:"The hotel", body:"Level 2, Arthur’s dream: an elegant hotel."},
+  {id:"j2", fam:"inc", lane:"L2", x:4840, pos:"below", t:"Mr. Charles", title:"Mr. Charles", body:"Cobb tells Fischer outright that he’s dreaming and poses as the head of his subconscious security. Fischer starts to trust the people working against him."},
+  {id:"j3", fam:"inc", lane:"L2", x:4950, pos:"above", t:"One level\ndeeper", title:"One level deeper", body:"Fischer is talked into going deeper, believing they’ll be breaking into Browning’s subconscious. It’s really his own."},
+  {id:"j4", fam:"inc", lane:"L2", x:5440, pos:"below", t:"Gravity\nfails", title:"Gravity fails", body:"With the van free-falling on level 1, the hotel loses its gravity. Arthur fights projections in weightless corridors."},
+  {id:"j5", fam:"inc", lane:"L2", x:5600, pos:"above", t:"Arthur\nimprovises", title:"Arthur improvises", body:"Without gravity he can’t make the sleepers fall, and a kick needs a fall. He floats them into a lift and wires it with explosives."},
+  {id:"j6", fam:"inc", lane:"L2", x:6780, pos:"above", anchor:"end", kind:"kick", t:"The lift\ndrops", title:"The lift drops", body:"Arthur blows the charges in time with the van hitting the water on level 1. The lift slams down its shaft, and the sleepers on level 3 are kicked awake."},
+
+  // level 3, Eames
+  {id:"k1", fam:"inc", lane:"L3", x:5110, pos:"above", t:"Snow\nfortress", title:"The snow fortress", body:"Level 3, Eames’s dream: a fortified hospital on a mountain. Its vault holds whatever Fischer expects to find about his father."},
+  {id:"k2", fam:"inc", lane:"L3", x:5220, pos:"below", t:"Ski assault", title:"The ski assault", body:"The team attacks the guards on skis. Saito’s wound from level 1 has come down with him, and he’s fading."},
+  {id:"k3", fam:"inc", lane:"L3", x:5330, pos:"above", kind:"death", t:"Fischer\nis shot", title:"Fischer is shot", body:"Mal’s projection shoots Fischer before he reaches the vault. Under the sedation he doesn’t wake. His mind drops into Limbo."},
+  {id:"k4", fam:"inc", lane:"L3", x:5560, pos:"below", t:"Eames\nkeeps watch", title:"Eames keeps watch", body:"Eames stays with Fischer’s body, a defibrillator ready to restart his heart at the right moment, while Cobb and Ariadne go after him."},
+  {id:"k5", fam:"inc", lane:"L3", x:5800, pos:"above", kind:"death", t:"Saito dies", title:"Saito dies", body:"Saito finally gives in to his wound and sinks into Limbo too."},
+  {id:"k6", fam:"inc", lane:"L3", x:6420, pos:"above", kind:"exit", t:"Back from\nLimbo", title:"Back from Limbo", body:"Eames’s defibrillator, timed with a fall in Limbo, brings Fischer back to level 3."},
+  {id:"k7", fam:"inc", lane:"L3", x:6540, pos:"below", kind:"climax", t:"The vault", title:"The vault", body:"Inside, Fischer finds his dying father, who tells him his only disappointment was that Robert tried to be like him. By the bed sits Robert’s childhood pinwheel. The idea takes root: he’ll be his own man, even if that means breaking up his father’s empire."},
+  {id:"k8", fam:"inc", lane:"L3", x:6680, pos:"above", anchor:"end", kind:"kick", t:"The fortress\ncomes down", title:"The fortress comes down", body:"Eames’s charges bring the fortress down as the lift drops on level 2, one more link in the chain of kicks."},
+
+  // Limbo
+  {id:"l1", fam:"inc", lane:"LB", x:5480, pos:"above", t:"Following\nhim down", title:"Following him down", body:"Cobb and Ariadne go into Limbo after Fischer. Nobody is dreaming it. There’s only what Cobb and Mal left behind."},
+  {id:"l2", fam:"inc", lane:"LB", x:5600, pos:"below", t:"The ruined\ncity", title:"The ruined city", body:"They walk through the crumbling towers Cobb and Mal built together during their lost decades."},
+  {id:"l3", fam:"inc", lane:"LB", x:5720, pos:"above", t:"Mal’s\nbargain", title:"Mal’s bargain", body:"Mal is holding Fischer captive and wants Cobb to stay with her for good. Cobb finally admits that he planted the idea that destroyed her."},
+  {id:"l4", fam:"inc", lane:"LB", x:6000, pos:"above", kind:"death", t:"Letting go", title:"Letting go", body:"Mal stabs Cobb, and Ariadne shoots her. Cobb lets go of the projection he’s carried for years."},
+  {id:"l5", fam:"inc", lane:"LB", x:6300, pos:"above", kind:"exit", t:"The leap", title:"The leap", body:"Ariadne pushes Fischer off a balcony in time with Eames’s kick, then jumps after him."},
+  {id:"c1", fam:"inc", lane:"LB", x:6440, pos:"above", t:"Cobb\nstays", title:"Cobb stays", body:"Cobb stays behind to find Saito, before Saito forgets that any of this is a dream."},
+  {id:"c2", fam:"inc", lane:"LB", x:6720, pos:"above", opener:true, t:"An old man’s\ncastle", title:"An old man’s castle", body:"Cobb washes up on a beach and is brought before Saito, now an old man after decades in Limbo. This is the scene the film opens with, before jumping back to the start of the story."},
+  {id:"c3", fam:"inc", lane:"LB", x:6920, pos:"below", kind:"exit", t:"Remembering", title:"Remembering", body:"Cobb reminds Saito of their deal. Saito reaches for a gun, and the film cuts away without showing how they get out."}
+];
+
+const WHERE = {
+  inc:{L1:"Level 1, Yusuf’s dream", L2:"Level 2, Arthur’s dream", L3:"Level 3, Eames’s dream", LB:"Limbo"},
+  past:{LB:"Limbo, years earlier"},
+  aud:{L1:"Level 1 of the audition", L2:"Level 2 of the audition"},
+  tr1:{L1:"Level 1, Ariadne’s first lesson"},
+  tr2:{L1:"Level 1, Ariadne’s second lesson"},
+  yus:{L1:"Level 1, in Yusuf’s dream den"},
+  mem:{L1:"Level 1, Cobb’s private dream"}
+};
+const KIND = {kick:"A kick", death:"A death", exit:"A way out", climax:"An idea is planted", ending:"The last shot"};
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const curve = (x1,y1,x2,y2) => { const k=(x2-x1)*.55; return ` C ${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}`; };
+function pathD(p){
+  let d = "", first = true;
+  for (const s of p.segs){
+    if (s[0]==="h"){ const y=Y[s[1]]; if(first) d+=`M ${OX+s[2]} ${y}`; d+=` L ${OX+s[3]} ${y}`; }
+    else { const y1=Y[s[1]], y2=Y[s[3]]; if(first) d+=`M ${OX+s[2]} ${y1}`; d+=curve(OX+s[2],y1,OX+s[4],y2); }
+    first = false;
+  }
+  return d;
+}
+function gradStops(a,b){
+  const y1=Y[a], y2=Y[b];
+  let pts;
+  if (a==="R"||b==="R"){ const o=a==="R"?b:a; pts=[[Y.R,COL.R],[176,COL.R],[214,COL[o]],[Y[o],COL[o]]]; }
+  else pts=[[y1,COL[a]],[y2,COL[b]]];
+  return pts.map(([y,c])=>[Math.max(0,Math.min(1,(y-y1)/(y2-y1))),c]).sort((p,q)=>p[0]-q[0])
+    .map(([o,c])=>`<stop offset="${o.toFixed(4)}" stop-color="${c}"/>`).join("");
+}
+const pathColor = p => p.to==="R" ? COL[p.from] : COL[p.to];
+const chapterOf = x => { let c=CHAPTERS[0]; for(const ch of CHAPTERS){ if(x>=ch.x) c=ch; } return c; };
+
+function markSVG(n){
+  const c = COL[n.lane], bg = n.lane==="R" ? "#DCE3E9" : "#0F0C17";
+  switch(n.kind){
+    case "kick":  return `<circle r="11" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.5"/><circle r="5.5" fill="${c}"/>`;
+    case "death": return `<circle r="7" fill="${bg}" stroke="${c}" stroke-width="2"/><path d="M-3 -3L3 3M3 -3L-3 3" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+    case "exit":  return `<circle r="7" fill="${bg}" stroke="${c}" stroke-width="2"/><path d="M-3.2 1.6L0 -2L3.2 1.6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case "climax":return `<circle r="17" fill="url(#halo)"/><circle r="8" fill="#FFF4DE" stroke="${c}" stroke-width="2"/>`;
+    case "ending":return `<ellipse cx="0" cy="1" rx="9" ry="1.8" fill="#18222C" opacity=".25"/>
+      <g class="top-spin"><rect x="-1.7" y="-33" width="3.4" height="10" rx="1.5" fill="#18222C"/>
+      <path d="M0 0L-15 -12Q-17.5 -14.5 -15 -17.5Q-9 -24 0 -24Q9 -24 15 -17.5Q17.5 -14.5 15 -12Z" fill="#18222C"/>
+      <clipPath id="topclip"><path d="M0 0L-15 -12Q-17.5 -14.5 -15 -17.5Q-9 -24 0 -24Q9 -24 15 -17.5Q17.5 -14.5 15 -12Z"/></clipPath>
+      <g clip-path="url(#topclip)"><rect x="-18" y="-15.5" width="36" height="2.2" fill="#E7B465" opacity=".55"/><rect class="top-glint" x="-2" y="-26" width="3.5" height="28" fill="#E7B465" opacity=".9"/></g></g>`;
+    default: return `<circle r="5.5" fill="${bg}" stroke="${c}" stroke-width="2.4"/>`;
+  }
+}
+function labelSVG(n){
+  const lines = n.t.split("\n");
+  const pos = n.pos || "above";
+  const off = n.kind==="climax" ? 23 : n.kind==="kick" ? 18 : 15;
+  let anchor="middle", x=0;
+  if (n.anchor==="end"){ anchor="end"; x=-13; }
+  let out = "";
+  lines.forEach((ln,i)=>{
+    const y = pos==="above" ? -off - (lines.length-1-i)*16 : off + 11 + i*16;
+    out += `<text class="lbl" x="${x}" y="${y}" text-anchor="${anchor}">${esc(ln)}</text>`;
+  });
+  return out;
+}
+
+/* ---------- build the SVG ---------- */
+const svg = document.getElementById("diagram");
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+NODES.forEach(n=>{ n.fam = n.fam || "real"; n.wx = OX + n.x; n.wy = Y[n.lane]; });
+
+let s = "<defs>";
+s += `<linearGradient id="bands" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${BAND_STOPS.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+s += `<radialGradient id="halo"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient>`;
+s += `<linearGradient id="sweepGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="#18222C" stop-opacity=".55"/><stop offset=".22" stop-color="#18222C" stop-opacity=".55"/><stop offset=".27" stop-color="#FFFFFF" stop-opacity=".5"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".3"/></linearGradient>`;
+s += `<clipPath id="reveal"><rect id="revealRect" x="0" y="0" width="${W}" height="${H}"/></clipPath>`;
+const made = new Set();
+PATHS.forEach(p=>{ if(p.from!==p.to){ const id=`g-${p.from}-${p.to}`; if(!made.has(id)){ made.add(id); s+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${Y[p.from]}" x2="0" y2="${Y[p.to]}">${gradStops(p.from,p.to)}</linearGradient>`; } } });
+s += "</defs>";
+s += `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#bands)"/>`;
+
+// chapter rules and titles
+CHAPTERS.forEach((ch,i)=>{
+  const x = OX + ch.x - 10;
+  if (i>0){ s += `<line class="rule-top" x1="${x}" x2="${x}" y1="24" y2="172"/><line class="rule-bot" x1="${x}" x2="${x}" y1="214" y2="${H}"/>`; }
+  s += `<text class="chap" x="${(i===0?OX:x)+14}" y="46"><tspan class="chn">${ch.n}</tspan><tspan dx="9">${esc(ch.name)}</tspan></text>`;
+});
+// the flight bracket
+s += `<text class="note ink" x="${OX+5400}" y="146" text-anchor="middle">up here, the whole flight takes about ten hours</text>`;
+
+s += `<g id="world" clip-path="url(#reveal)">`;
+s += `<path id="path-real" class="reality" d="M 0 ${Y.R} L ${OX+7500} ${Y.R}"/>`;
+s += `<path class="reality-tail" d="M ${OX+7500} ${Y.R} L ${OX+END} ${Y.R}"/>`;
+PATHS.forEach(p=>{
+  const d = pathD(p);
+  const stroke = p.from===p.to ? COL[p.from] : `url(#g-${p.from}-${p.to})`;
+  s += `<path class="pglow fam ${p.style||""}" data-fam="${p.fam}" d="${d}" stroke="${stroke}"/>`;
+  s += `<path id="path-${p.id}" class="pm fam ${p.style||""}" data-fam="${p.fam}" d="${d}" stroke="${stroke}"/>`;
+});
+s += `<path class="sync fam" data-fam="inc" d="M ${OX+5420} 288 L ${OX+5440} 412"/>`;
+BRANCH_LABELS.forEach(b=>{
+  s += `<text class="blbl fam" data-fam="${b.fam}" x="${OX+b.x}" y="${Y[b.lane]+(b.dy||66)}" fill="${COL[b.lane]}">${esc(b.text)}</text>`;
+});
+s += `<text class="note violet fam" data-fam="inc" x="${OX+6575}" y="${Y.LB-11}" text-anchor="middle">decades pass</text>`;
+NODES.forEach(n=>{
+  const extra = n.opener ? `<g class="pill" transform="translate(0 -62)"><rect x="-74" y="-12" width="148" height="23" rx="11.5"/><text y="4" text-anchor="middle">The film opens here</text></g>` : "";
+  s += `<g class="node fam ${n.lane==="R"?"on-fog":""}" data-fam="${n.fam}" data-id="${n.id}" transform="translate(${n.wx} ${n.wy})" tabindex="0" role="button" aria-label="${esc(n.title)}">`
+     + `<circle class="hit" r="20"/><g class="mark">${markSVG(n)}</g>${labelSVG(n)}${extra}</g>`;
+});
+s += `</g>`;
+s += `<line id="sweep" x1="-10" x2="-10" y1="24" y2="${H}" style="display:none"/>`;
+s += `<g id="orbs"></g>`;
+svg.innerHTML = s;
+
+/* ---------- element refs ---------- */
+const scroller = document.getElementById("scroller");
+const stage = document.getElementById("stage");
+const lanesEl = document.getElementById("lanes");
+const sweep = document.getElementById("sweep");
+const orbsG = document.getElementById("orbs");
+const revealRect = document.getElementById("revealRect");
+const playBtn = document.getElementById("playBtn");
+const restartBtn = document.getElementById("restartBtn");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const famEls = {};
+svg.querySelectorAll(".fam").forEach(el=>{ const f=el.dataset.fam; (famEls[f]=famEls[f]||[]).push(el); });
+NODES.forEach(n=>{ n.el = svg.querySelector(`.node[data-id="${n.id}"]`); });
+const byX = NODES.slice().sort((a,b)=>a.wx-b.wx);
+
+/* ---------- path samplers: y at any x, for the moving orbs ---------- */
+const samplers = [];
+function makeSampler(el, color){
+  const L = el.getTotalLength(), pts=[];
+  for (let d=0; d<=L; d+=4){ const p=el.getPointAtLength(d); pts.push([p.x,p.y]); }
+  const e = el.getPointAtLength(L); pts.push([e.x,e.y]);
+  pts.sort((a,b)=>a[0]-b[0]);
+  const g = document.createElementNS(NS,"g");
+  g.innerHTML = `<circle r="10" fill="${color}" opacity=".22"/><circle r="4.4" fill="${color}" stroke="${color==="#18222C"?"#DCE3E9":"#0E0B16"}" stroke-width="1.4"/>`;
+  g.style.display = "none";
+  orbsG.appendChild(g);
+  samplers.push({pts, min:pts[0][0], max:pts[pts.length-1][0], g});
+}
+makeSampler(document.getElementById("path-real"), COL.R);
+PATHS.forEach(p=> makeSampler(document.getElementById("path-"+p.id), pathColor(p)));
+function yAt(sm, x){
+  const a = sm.pts; let lo=0, hi=a.length-1;
+  while (hi-lo>1){ const m=(lo+hi)>>1; if (a[m][0] < x) lo=m; else hi=m; }
+  const [x0,y0]=a[lo], [x1,y1]=a[hi];
+  return x1===x0 ? y0 : y0 + (y1-y0)*(x-x0)/(x1-x0);
+}
+
+/* ---------- layout ---------- */
+let scale = 1;
+LANES.forEach(l=>{
+  const d = document.createElement("div");
+  d.className = "lane-lbl lane-"+l.k;
+  d.innerHTML = `<span class="ln">${l.name}</span><span class="lnote">${l.note}</span>`;
+  lanesEl.appendChild(d); l.el = d;
+});
+const canvas = document.getElementById("fx");
+const ctx = canvas.getContext("2d");
+function layout(){
+  const h = scroller.clientHeight;
+  scale = h / H;
+  svg.setAttribute("width", Math.round(W*scale));
+  svg.setAttribute("height", h);
+  LANES.forEach(l=>{ l.el.style.top = (Y[l.k]*scale)+"px"; });
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  canvas.width = Math.round(scroller.clientWidth*dpr); canvas.height = Math.round(h*dpr);
+  canvas.style.width = scroller.clientWidth+"px"; canvas.style.height = h+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  updateMini();
+}
+
+/* ---------- detail panel and clocks ---------- */
+const dSw=document.getElementById("dSw"), dWhere=document.getElementById("dWhere"), dTitle=document.getElementById("dTitle"), dBody=document.getElementById("dBody"), dMeta=document.getElementById("dMeta");
+function whereOf(n){ if (n.lane==="R") return "Reality"; return (WHERE[n.fam]&&WHERE[n.fam][n.lane]) || LANE_NAME[n.lane]; }
+function showDetail(n){
+  dSw.style.background = SWATCH[n.lane];
+  dWhere.textContent = whereOf(n);
+  dTitle.textContent = n.title;
+  dBody.textContent = n.body;
+  const ch = chapterOf(n.x);
+  let meta = `<span>Chapter ${ch.n}: ${esc(ch.name)}</span>`;
+  if (n.kind && KIND[n.kind]) meta += `<span class="kind">${KIND[n.kind]}${n.kind==="death" && n.lane!=="R" ? " inside the dream" : ""}</span>`;
+  if (n.opener) meta += `<span class="kind">The film’s opening scene</span>`;
+  dMeta.innerHTML = meta;
+}
+function fmtPlane(h){ const m=Math.round(h*60), hh=Math.floor(m/60), mm=m%60; return hh ? `${hh} h ${String(mm).padStart(2,"0")} min` : `${mm} min`; }
+function fmt(h){
+  const one = (v,u)=>{ const r = v<10 ? v.toFixed(1) : String(Math.round(v)); return `${r} ${u}${r==="1.0"||r==="1"?"":"s"}`; };
+  if (h < 1) return one(h*60,"minute");
+  if (h < 48) return one(h,"hour");
+  const d=h/24; if (d < 60) return one(d,"day");
+  const mo=d/30.44; if (mo < 24) return one(mo,"month");
+  return one(d/365.25,"year");
+}
+const ck=[0,1,2,3].map(i=>document.getElementById("ck"+i));
+const clkSub=document.getElementById("clkSub");
+let clockState = "";
+function clocks(wx){
+  const x = wx==null ? null : wx-OX;
+  let h, sub;
+  if (x!=null && x>=FLIGHT.x0 && x<=FLIGHT.x1){ h=(x-FLIGHT.x0)/(FLIGHT.x1-FLIGHT.x0)*FLIGHT.hours; sub="At this point in the flight"; }
+  else { h=FLIGHT.hours; sub="For the whole ten-hour flight"; }
+  const key = sub + Math.round(h*600);
+  if (key===clockState) return; clockState = key;
+  clkSub.textContent = sub;
+  ck[0].textContent = fmtPlane(h);
+  ck[1].textContent = fmt(h*20);
+  ck[2].textContent = fmt(h*400);
+  ck[3].textContent = fmt(h*8000);
+}
+clocks(null);
+
+/* ---------- sweep, orbs and story playback ---------- */
+let mode = "idle", sweepX = OX-60, idx = 0, speed = 250, userUntil = 0, current = null;
+function placeSweep(x, cursor){
+  sweep.style.display = "";
+  sweep.setAttribute("x1",x); sweep.setAttribute("x2",x);
+  sweep.classList.toggle("cursor", !!cursor);
+  for (const sm of samplers){
+    if (x>=sm.min && x<=sm.max){ sm.g.style.display=""; sm.g.setAttribute("transform",`translate(${x} ${yAt(sm,x)})`); }
+    else sm.g.style.display="none";
+  }
+  clocks(x);
+}
+function hideSweep(){ sweep.style.display="none"; samplers.forEach(sm=>sm.g.style.display="none"); clocks(null); }
+function pulse(n){
+  if (reduced) return;
+  const c = document.createElementNS(NS,"circle");
+  c.setAttribute("r","8"); c.setAttribute("class","ring"); c.setAttribute("stroke", n.kind==="climax" ? "#FFE7B0" : COL[n.lane]);
+  n.el.querySelector(".mark").appendChild(c);
+  setTimeout(()=>c.remove(), 1400);
+}
+function activate(n){
+  n.el.classList.add("reached");
+  if (current) current.el.classList.remove("current");
+  current = n; n.el.classList.add("current");
+  showDetail(n);
+  if (n.kind==="kick"||n.kind==="exit"||n.kind==="climax"||n.kind==="death") pulse(n);
+}
+function setSweep(x){
+  sweepX = x; idx = 0;
+  byX.forEach(n=>{ const r = n.wx < x; n.el.classList.toggle("reached", r); n.el.classList.remove("current"); if(r) idx++; });
+  current = null;
+}
+function syncButtons(){
+  playBtn.textContent = mode==="playing" ? "Pause" : mode==="paused" ? "Resume" : mode==="done" ? "Play again" : "Play the story";
+}
+function play(){
+  if (mode==="idle"||mode==="done"){ setSweep(OX-60); scroller.scrollLeft = 0; }
+  mode = "playing"; svg.classList.add("story"); syncButtons();
+}
+function pause(){ mode="paused"; svg.classList.remove("story"); syncButtons(); }
+playBtn.addEventListener("click", ()=>{ if (mode==="playing") pause(); else play(); });
+restartBtn.addEventListener("click", ()=>{ mode="idle"; play(); });
+document.querySelectorAll(".speed button").forEach(b=>b.addEventListener("click", ()=>{
+  speed = +b.dataset.speed;
+  document.querySelectorAll(".speed button").forEach(o=>o.setAttribute("aria-pressed", o===b ? "true":"false"));
+}));
+
+/* ---------- node and branch interaction ---------- */
+function famOn(f){ if (f==="real") return; svg.classList.add("fam-focus"); (famEls[f]||[]).forEach(e=>e.classList.add("hot")); }
+function famOff(){ svg.classList.remove("fam-focus"); svg.querySelectorAll(".hot").forEach(e=>e.classList.remove("hot")); }
+let selected = null;
+NODES.forEach(n=>{
+  n.el.addEventListener("mouseenter", ()=>{ famOn(n.fam); if (mode!=="playing") showDetail(n); });
+  n.el.addEventListener("mouseleave", famOff);
+  n.el.addEventListener("focus", ()=>{ showDetail(n); });
+  const pick = ()=>{ if (selected) selected.el.classList.remove("sel"); selected=n; n.el.classList.add("sel"); showDetail(n); };
+  n.el.addEventListener("click", e=>{ if (dragMoved) return; pick(); });
+  n.el.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+});
+svg.querySelectorAll(".pm").forEach(p=>{
+  p.style.pointerEvents="stroke";
+  p.addEventListener("mouseenter", ()=>famOn(p.dataset.fam));
+  p.addEventListener("mouseleave", famOff);
+});
+
+/* ---------- scrolling: wheel, drag, keys ---------- */
+scroller.addEventListener("wheel", e=>{
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) { userUntil = performance.now()+1500; return; }
+  const max = scroller.scrollWidth - scroller.clientWidth;
+  if ((e.deltaY>0 && scroller.scrollLeft < max-1) || (e.deltaY<0 && scroller.scrollLeft > 0)){
+    e.preventDefault(); scroller.scrollLeft += e.deltaY; userUntil = performance.now()+1500;
+  }
+}, {passive:false});
+let drag = null, dragMoved = false;
+scroller.addEventListener("pointerdown", e=>{
+  if (e.pointerType!=="mouse" || e.button!==0) return;
+  drag = {x:e.clientX, left:scroller.scrollLeft}; dragMoved = false;
+});
+window.addEventListener("pointermove", e=>{
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 4){ dragMoved = true; scroller.classList.add("dragging"); }
+  if (dragMoved){ scroller.scrollLeft = drag.left - dx; userUntil = performance.now()+1500; }
+});
+window.addEventListener("pointerup", ()=>{ drag=null; scroller.classList.remove("dragging"); setTimeout(()=>{dragMoved=false;},0); });
+scroller.addEventListener("keydown", e=>{
+  if (e.target!==scroller) return;
+  if (e.key==="ArrowRight"){ scroller.scrollBy({left:320, behavior: reduced?"auto":"smooth"}); e.preventDefault(); }
+  if (e.key==="ArrowLeft"){ scroller.scrollBy({left:-320, behavior: reduced?"auto":"smooth"}); e.preventDefault(); }
+});
+// hover cursor: runs the clocks and shows where every level is at that moment
+scroller.addEventListener("mousemove", e=>{
+  if (mode==="playing" || drag) return;
+  const r = scroller.getBoundingClientRect();
+  placeSweep((e.clientX - r.left + scroller.scrollLeft)/scale, true);
+});
+scroller.addEventListener("mouseleave", ()=>{
+  if (mode==="playing") return;
+  if (mode==="paused") placeSweep(sweepX, false); else hideSweep();
+});
+
+/* ---------- chapters ---------- */
+const nav = document.getElementById("chapters");
+CHAPTERS.forEach(ch=>{
+  const b = document.createElement("button"); b.type="button";
+  b.innerHTML = `<b>${ch.n}</b>${esc(ch.short)}`;
+  b.addEventListener("click", ()=>{
+    const lw = lanesEl.offsetWidth;
+    const target = (OX + ch.x - 30)*scale - lw*0.7;
+    if (mode==="playing"||mode==="paused"){ setSweep(OX + ch.x - 20); placeSweep(sweepX); }
+    scroller.scrollTo({left:Math.max(0,target), behavior: reduced?"auto":"smooth"});
+    userUntil = performance.now()+900;
+    stage.scrollIntoView({behavior: reduced?"auto":"smooth", block:"nearest"});
+  });
+  nav.appendChild(b);
+});
+
+/* ---------- minimap ---------- */
+const mini = document.getElementById("mini"), win = document.getElementById("win");
+(function buildMini(){
+  let m = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mbands" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${BAND_STOPS.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`;
+  m += `<rect width="${W}" height="${H}" fill="url(#mbands)"/>`;
+  m += `<path d="M 0 ${Y.R} L ${OX+7500} ${Y.R}" stroke="${COL.R}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`;
+  PATHS.forEach(p=>{ m += `<path d="${pathD(p)}" stroke="${pathColor(p)}" stroke-width="1.8" fill="none" vector-effect="non-scaling-stroke"/>`; });
+  m += `</svg>`;
+  mini.insertAdjacentHTML("afterbegin", m);
+})();
+function updateMini(){
+  const mw = mini.clientWidth, total = W*scale;
+  if (!total) return;
+  win.style.left = (scroller.scrollLeft/total*mw)+"px";
+  win.style.width = Math.max(14, scroller.clientWidth/total*mw)+"px";
+  mini.setAttribute("aria-valuenow", Math.round(scroller.scrollLeft/Math.max(1,total-scroller.clientWidth)*100));
+}
+scroller.addEventListener("scroll", updateMini, {passive:true});
+let miniDrag = false;
+function miniJump(e){
+  const r = mini.getBoundingClientRect();
+  const f = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width));
+  const wx = f*W;
+  scroller.scrollLeft = wx*scale - scroller.clientWidth/2;
+  userUntil = performance.now()+1200;
+  if (mode==="playing"||mode==="paused"){ setSweep(wx); placeSweep(wx); }
+}
+mini.addEventListener("pointerdown", e=>{ miniDrag=true; mini.setPointerCapture(e.pointerId); miniJump(e); });
+mini.addEventListener("pointermove", e=>{ if (miniDrag) miniJump(e); });
+mini.addEventListener("pointerup", ()=>{ miniDrag=false; });
+mini.addEventListener("keydown", e=>{
+  if (e.key==="ArrowRight"){ scroller.scrollLeft += scroller.clientWidth*.6; e.preventDefault(); }
+  if (e.key==="ArrowLeft"){ scroller.scrollLeft -= scroller.clientWidth*.6; e.preventDefault(); }
+});
+
+/* ---------- weather of each dream (rain, drifting dust, snow, Limbo's rising motes) ---------- */
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const REG = {
+  rain:{x0:4160,x1:6900,y0:212,y1:346,n:250},
+  dust:{x0:4700,x1:6800,y0:368,y1:484,n:90},
+  snow:{x0:5070,x1:6700,y0:508,y1:622,n:180},
+  ember:{spans:[[230,670],[5440,6950]],y0:652,y1:798,n:150}
+};
+const P = {rain:[],dust:[],snow:[],ember:[]};
+for (let i=0;i<REG.rain.n;i++) P.rain.push({x:rnd(REG.rain.x0,REG.rain.x1), y:rnd(REG.rain.y0,REG.rain.y1), v:rnd(520,760), l:rnd(9,16)});
+for (let i=0;i<REG.dust.n;i++) P.dust.push({x:rnd(REG.dust.x0,REG.dust.x1), y:rnd(REG.dust.y0,REG.dust.y1), vx:rnd(-9,9), vy:rnd(-7,7), r:rnd(.8,1.8)});
+for (let i=0;i<REG.snow.n;i++) P.snow.push({x:rnd(REG.snow.x0,REG.snow.x1), y:rnd(REG.snow.y0,REG.snow.y1), v:rnd(16,38), r:rnd(.9,2.3), ph:rnd(0,6.28)});
+const emberSpan = ()=>{ const s=REG.ember.spans[Math.random()<.22?0:1]; return rnd(s[0],s[1]); };
+for (let i=0;i<REG.ember.n;i++) P.ember.push({x:emberSpan(), y:rnd(REG.ember.y0,REG.ember.y1), v:rnd(6,16), r:rnd(.8,2), ph:rnd(0,6.28)});
+let stageVisible = true;
+if ("IntersectionObserver" in window) new IntersectionObserver(es=>{ stageVisible = es[0].isIntersecting; }).observe(stage);
+
+function stepFx(dt, t){
+  const R=REG.rain; for (const p of P.rain){ p.y+=p.v*dt; p.x-=p.v*.12*dt; if(p.y>R.y1){ p.y=R.y0+rnd(-6,6); p.x=rnd(R.x0,R.x1);} }
+  const D=REG.dust; for (const p of P.dust){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.x<D.x0)p.x=D.x1; if(p.x>D.x1)p.x=D.x0; if(p.y<D.y0)p.y=D.y1; if(p.y>D.y1)p.y=D.y0; }
+  const S=REG.snow; for (const p of P.snow){ p.y+=p.v*dt; p.x+=Math.sin(t*.9+p.ph)*14*dt; if(p.y>S.y1){ p.y=S.y0; p.x=rnd(S.x0,S.x1);} }
+  const E=REG.ember; for (const p of P.ember){ p.y-=p.v*dt; p.x+=Math.sin(t*.5+p.ph)*6*dt; if(p.y<E.y0){ p.y=E.y1; p.x=emberSpan(); } }
+}
+function drawFx(){
+  const cw = scroller.clientWidth, ch = scroller.clientHeight, sl = scroller.scrollLeft, k = scale;
+  ctx.clearRect(0,0,cw,ch);
+  const sx = x => (OX+x)*k - sl;
+  ctx.strokeStyle="rgba(170,200,235,.30)"; ctx.lineWidth=1; ctx.beginPath();
+  for (const p of P.rain){ const X=sx(p.x); if (X<-20||X>cw+20) continue; ctx.moveTo(X,p.y*k); ctx.lineTo(X+p.l*.12*k, (p.y-p.l)*k); }
+  ctx.stroke();
+  ctx.fillStyle="rgba(231,180,101,.38)";
+  for (const p of P.dust){ const X=sx(p.x); if (X<-5||X>cw+5) continue; ctx.beginPath(); ctx.arc(X,p.y*k,p.r*k,0,6.283); ctx.fill(); }
+  ctx.fillStyle="rgba(240,248,252,.6)";
+  for (const p of P.snow){ const X=sx(p.x); if (X<-5||X>cw+5) continue; ctx.beginPath(); ctx.arc(X,p.y*k,p.r*k,0,6.283); ctx.fill(); }
+  for (const p of P.ember){ const X=sx(p.x); if (X<-5||X>cw+5) continue;
+    const a = .45*Math.max(0,Math.min(1,(p.y-REG.ember.y0)/60));
+    ctx.fillStyle=`rgba(183,156,255,${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(X,p.y*k,p.r*k,0,6.283); ctx.fill(); }
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now(), clock = 0;
+function frame(ts){
+  const dt = Math.min(.05, (ts-last)/1000); last = ts; clock += dt;
+  if (mode==="playing"){
+    sweepX += speed*dt;
+    while (idx < byX.length && byX[idx].wx <= sweepX){ activate(byX[idx]); idx++; }
+    placeSweep(sweepX, false);
+    if (ts > userUntil) scroller.scrollLeft = sweepX*scale - scroller.clientWidth*.45;
+    if (sweepX >= OX+END+40){ mode="done"; svg.classList.remove("story"); syncButtons(); }
+  }
+  if (!reduced && stageVisible && !document.hidden){ stepFx(dt, clock); drawFx(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- opening: the timeline draws itself from left to right ---------- */
+layout();
+window.addEventListener("resize", layout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+if (!reduced){
+  const target = (scroller.clientWidth/scale) + 160, t0 = performance.now(), dur = 1700;
+  revealRect.setAttribute("width", 0);
+  (function grow(now){
+    const f = Math.max(0, Math.min(1,(now-t0)/dur)), e = 1-Math.pow(1-f,3);
+    revealRect.setAttribute("width", f<1 ? e*target : W);
+    if (f<1) requestAnimationFrame(grow);
+  })(t0);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
