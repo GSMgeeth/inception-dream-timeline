@@ -85,7 +85,7 @@ canvas.fx{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .rule-top{stroke:rgba(24,34,44,.2);stroke-width:1}
 .rule-bot{stroke:rgba(228,234,240,.1);stroke-width:1}
 .reality{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round}
-.reality-tail{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:0 11;opacity:.55}
+.reality.maybe{opacity:.38}
 .pglow{fill:none;stroke-width:11;opacity:.12;stroke-linecap:round}
 .pglow.dot{stroke-width:6}
 .pm{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
@@ -206,7 +206,7 @@ footer{margin-top:70px;font-size:14px;color:var(--on-dark-soft);max-width:72ch}
     <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="7" fill="#0F0C17" stroke="#B79CFF" stroke-width="2"/><path d="M-3.2 1.6L0 -2L3.2 1.6" fill="none" stroke="#B79CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>A way out</span>
     <span><svg width="30" height="30" viewBox="-15 -15 30 30"><circle r="15" fill="url(#lgHalo)"/><defs><radialGradient id="lgHalo"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient></defs><circle r="7.5" fill="#FFF4DE" stroke="#E7B465" stroke-width="2"/></svg>An idea is planted</span>
     <span><svg width="44" height="10" viewBox="0 0 44 10"><path d="M2 5H42" stroke="#B79CFF" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/></svg>Flashback, or a path the film doesn’t show</span>
-    <span><svg width="44" height="10" viewBox="0 0 44 10"><path d="M2 5H42" stroke="#B79CFF" stroke-width="2.6" stroke-dasharray="0 7" stroke-linecap="round"/></svg>Saito, adrift in Limbo</span>
+    <span><svg width="44" height="10" viewBox="0 0 44 10"><path d="M2 5H42" stroke="#B79CFF" stroke-width="2.6" stroke-dasharray="0 7" stroke-linecap="round"/></svg>Saito adrift, or a dream that may never have ended</span>
   </div>
 
   <div class="info">
@@ -252,10 +252,10 @@ footer{margin-top:70px;font-size:14px;color:var(--on-dark-soft);max-width:72ch}
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
 const H = 800, OX = 240, END = 7640, W = OX + END + 220;
-const Y = {R:120, L1:280, L2:420, L3:560, LB:700, ST:752};
-const COL = {R:"#18222C", L1:"#8FB8E8", L2:"#E7B465", L3:"#EEF6F8", LB:"#B79CFF", ST:"#B79CFF"};
-const SWATCH = {R:"#DCE3E9", L1:"#8FB8E8", L2:"#E7B465", L3:"#EEF6F8", LB:"#B79CFF", ST:"#B79CFF"};
-const LANE_NAME = {R:"Reality", L1:"Level 1", L2:"Level 2", L3:"Level 3", LB:"Limbo", ST:"Limbo"};
+const Y = {R:120, GY:228, L1:280, L2:420, L3:560, LB:700, ST:752};
+const COL = {R:"#18222C", GY:"#B79CFF", L1:"#8FB8E8", L2:"#E7B465", L3:"#EEF6F8", LB:"#B79CFF", ST:"#B79CFF"};
+const SWATCH = {R:"#DCE3E9", GY:"#B79CFF", L1:"#8FB8E8", L2:"#E7B465", L3:"#EEF6F8", LB:"#B79CFF", ST:"#B79CFF"};
+const LANE_NAME = {R:"Reality", GY:"Still a dream?", L1:"Level 1", L2:"Level 2", L3:"Level 3", LB:"Limbo", ST:"Limbo"};
 const BAND_STOPS = [[0,"#DCE3E9"],[.2125,"#DCE3E9"],[.269,"#2C3D4E"],[.431,"#2C3D4E"],[.456,"#2B2722"],[.606,"#2B2722"],[.631,"#172631"],[.781,"#172631"],[.8125,"#120E1C"],[1,"#0E0B16"]];
 const FLIGHT = {x0:4080, x1:6980, hours:10};
 const CHAPTERS = [
@@ -263,7 +263,7 @@ const CHAPTERS = [
   {x:1120, n:2, name:"The audition",                         short:"The audition"},
   {x:2220, n:3, name:"Building the team",                    short:"Building the team"},
   {x:3980, n:4, name:"The inception, Sydney to Los Angeles", short:"The inception"},
-  {x:7190, n:5, name:"Home",                                 short:"Home"}
+  {x:7190, n:5, name:"Home, or one more dream?",            short:"Home?"}
 ];
 const LANES = [
   {k:"R",  name:"Reality", note:"the waking world"},
@@ -288,6 +288,7 @@ const PATHS = [
   {id:"inc4",  fam:"inc",  from:"L3", to:"LB", segs:[["c","L3",5360,"LB",5440],["h","LB",5440,6330],["c","LB",6330,"L3",6410]]},
   {id:"cobb",  fam:"inc",  from:"LB", to:"LB", segs:[["h","LB",6330,6950]]},
   {id:"cobbup",fam:"inc",  from:"LB", to:"R",  style:"dash", segs:[["c","LB",6950,"R",7140]]},
+  {id:"ghost", fam:"inc",  from:"LB", to:"GY", style:"dot",  segs:[["c","LB",6950,"GY",7150],["h","GY",7150,7440],["c","GY",7440,"R",7500]]},
   {id:"saito", fam:"inc",  from:"L3", to:"ST", style:"dot",  segs:[["c","L3",5820,"ST",5910],["h","ST",5910,6640],["c","ST",6640,"LB",6700]]}
 ];
 
@@ -303,7 +304,9 @@ const BRANCH_LABELS = [
   {fam:"inc",  lane:"L2", x:4705, text:"Arthur’s dream: a hotel"},
   {fam:"inc",  lane:"L3", x:5075, text:"Eames’s dream: a snow fortress"},
   {fam:"inc",  lane:"LB", x:5445, text:"Limbo: nobody is dreaming it"},
-  {fam:"inc",  lane:"ST", x:5935, dy:26, text:"Saito, alone in Limbo for decades"}
+  {fam:"inc",  lane:"ST", x:5935, dy:26, text:"Saito, alone in Limbo for decades"},
+  {fam:"inc",  lane:"R",  x:7200, dy:22, text:"if he really woke up"},
+  {fam:"inc",  lane:"GY", x:7200, dy:24, text:"or he never left the dream"}
 ];
 
 /* ---- moments ---- */
@@ -326,10 +329,10 @@ const NODES = [
   {id:"r15",lane:"R", x:4030, t:"Wheels up", title:"Wheels up", body:"Sydney to Los Angeles takes about ten hours. Fischer is drugged and the team goes under. With Yusuf’s sedative, each level down runs about twenty times faster than the one above it."},
   {id:"r16",lane:"R", x:5400, t:"Meanwhile,\non the plane", title:"Meanwhile, on the plane", body:"Up here only a few hours pass, while the dreamers below live through weeks, months and years."},
   {id:"r17",lane:"R", x:7000, t:"The team\nwakes", title:"The team wakes", body:"The chain of kicks carries the team up through every level, and they wake on the plane as it nears Los Angeles."},
-  {id:"r18",lane:"R", x:7130, t:"Cobb and\nSaito wake", title:"Cobb and Saito wake", body:"Cobb and Saito open their eyes in their seats too. Saito picks up the phone and makes a call."},
-  {id:"r19",lane:"R", x:7250, t:"Los Angeles", title:"Los Angeles", body:"Cobb walks through immigration without trouble. The charges are gone, and Miles is there to meet him."},
-  {id:"r20",lane:"R", x:7370, t:"Home", title:"Home", body:"At the house, Cobb spins the top on the table, then goes out to his children without waiting to see it fall."},
-  {id:"r21",lane:"R", x:7500, kind:"ending", pos:"below", t:"Still\nspinning", title:"Still spinning", body:"The top keeps spinning and gives the faintest wobble before the screen cuts to black. Is this reality? The film never says."},
+  {id:"r18",lane:"R", x:7150, unsure:true, t:"Cobb and\nSaito wake?", title:"Cobb and Saito seem to wake", body:"Cobb opens his eyes on the plane, and Saito, young again, makes a phone call. The film never shows how they got out of Limbo, so from here on it never confirms which world we’re in."},
+  {id:"r19",lane:"R", x:7250, unsure:true, t:"Los Angeles", title:"Los Angeles", body:"Cobb walks through immigration without trouble, and Miles is there to meet him. Everything goes exactly as Cobb hoped, which is either a happy ending or a sign he’s still dreaming."},
+  {id:"r20",lane:"R", x:7370, unsure:true, t:"Home", title:"Home", body:"At the house, Cobb spins the top on the table, then goes out to his children without waiting to see whether it falls."},
+  {id:"r21",lane:"R", x:7500, unsure:true, kind:"ending", pos:"right", t:"Still\nspinning?", title:"Still spinning?", body:"The top keeps spinning and gives the faintest wobble before the screen cuts to black. In a dream it would never fall, so seeing it topple would settle the question. The film cuts away before we can tell."},
 
   // Flashback: Cobb and Mal in Limbo
   {id:"p1", fam:"past", lane:"LB", x:270, pos:"above", t:"A world of\ntheir own", title:"A world of their own", body:"They reach Limbo, raw dream space with no dreamer, and build a city together. By their own reckoning they live there for about fifty years and grow old."},
@@ -447,9 +450,10 @@ function labelSVG(n){
   const off = n.kind==="climax" ? 23 : n.kind==="kick" ? 18 : 15;
   let anchor="middle", x=0;
   if (n.anchor==="end"){ anchor="end"; x=-13; }
+  if (pos==="right"){ anchor="start"; x=22; }
   let out = "";
   lines.forEach((ln,i)=>{
-    const y = pos==="above" ? -off - (lines.length-1-i)*16 : off + 11 + i*16;
+    const y = pos==="right" ? -18 + i*16 : pos==="above" ? -off - (lines.length-1-i)*16 : off + 11 + i*16;
     out += `<text class="lbl" x="${x}" y="${y}" text-anchor="${anchor}">${esc(ln)}</text>`;
   });
   return out;
@@ -473,15 +477,16 @@ s += `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#bands)"/>`;
 // chapter rules and titles
 CHAPTERS.forEach((ch,i)=>{
   const x = OX + ch.x - 10;
-  if (i>0){ s += `<line class="rule-top" x1="${x}" x2="${x}" y1="24" y2="172"/><line class="rule-bot" x1="${x}" x2="${x}" y1="214" y2="${H}"/>`; }
+  if (i>0){ s += `<line class="rule-top" x1="${x}" x2="${x}" y1="24" y2="64"/><line class="rule-bot" x1="${x}" x2="${x}" y1="214" y2="${H}"/>`; }
   s += `<text class="chap" x="${(i===0?OX:x)+14}" y="46"><tspan class="chn">${ch.n}</tspan><tspan dx="9">${esc(ch.name)}</tspan></text>`;
 });
 // the flight bracket
 s += `<text class="note ink" x="${OX+5400}" y="146" text-anchor="middle">up here, the whole flight takes about ten hours</text>`;
 
 s += `<g id="world" clip-path="url(#reveal)">`;
-s += `<path id="path-real" class="reality" d="M 0 ${Y.R} L ${OX+7500} ${Y.R}"/>`;
-s += `<path class="reality-tail" d="M ${OX+7500} ${Y.R} L ${OX+END} ${Y.R}"/>`;
+s += `<path id="path-real-full" d="M 0 ${Y.R} L ${OX+7500} ${Y.R}" fill="none" stroke="none"/>`;
+s += `<path class="reality" d="M 0 ${Y.R} L ${OX+7140} ${Y.R}"/>`;
+s += `<path class="reality maybe" d="M ${OX+7140} ${Y.R} L ${OX+7500} ${Y.R}"/>`;
 PATHS.forEach(p=>{
   const d = pathD(p);
   const stroke = p.from===p.to ? COL[p.from] : `url(#g-${p.from}-${p.to})`;
@@ -532,7 +537,7 @@ function makeSampler(el, color){
   orbsG.appendChild(g);
   samplers.push({pts, min:pts[0][0], max:pts[pts.length-1][0], g});
 }
-makeSampler(document.getElementById("path-real"), COL.R);
+makeSampler(document.getElementById("path-real-full"), COL.R);
 PATHS.forEach(p=> makeSampler(document.getElementById("path-"+p.id), pathColor(p)));
 function yAt(sm, x){
   const a = sm.pts; let lo=0, hi=a.length-1;
@@ -566,9 +571,9 @@ function layout(){
 
 /* ---------- detail panel and clocks ---------- */
 const dSw=document.getElementById("dSw"), dWhere=document.getElementById("dWhere"), dTitle=document.getElementById("dTitle"), dBody=document.getElementById("dBody"), dMeta=document.getElementById("dMeta");
-function whereOf(n){ if (n.lane==="R") return "Reality"; return (WHERE[n.fam]&&WHERE[n.fam][n.lane]) || LANE_NAME[n.lane]; }
+function whereOf(n){ if (n.unsure) return "Reality, or still a dream?"; if (n.lane==="R") return "Reality"; return (WHERE[n.fam]&&WHERE[n.fam][n.lane]) || LANE_NAME[n.lane]; }
 function showDetail(n){
-  dSw.style.background = SWATCH[n.lane];
+  dSw.style.background = n.unsure ? "linear-gradient(90deg,#DCE3E9 50%,#B79CFF 50%)" : SWATCH[n.lane];
   dWhere.textContent = whereOf(n);
   dTitle.textContent = n.title;
   dBody.textContent = n.body;
